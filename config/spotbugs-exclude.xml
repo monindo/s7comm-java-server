@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SpotBugs + FindSecBugs exclusions. Every entry names its classes and bug pattern and says why it is safe.
+  Listed and reviewed in STATIC_ANALYSIS.md of s7comm-java-common. Adding, widening or removing an entry is an
+  approval gate (see AGENTS.md): add nothing without a justification here.
+-->
+<FindBugsFilter>
+    <!-- The server and the application share the memory of the variables on purpose. It is safe for many threads.
+         Approved by the maintainer on 2026-12-24. -->
+    <Match>
+        <Class name="com.monindo.protocol.s7comm.server.internal.PlusContext$Config"/>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+</FindBugsFilter>

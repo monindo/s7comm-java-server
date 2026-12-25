@@ -1,0 +1,3 @@
+module:com.monindo.protocol.s7comm.common
+com.monindo.protocol.s7comm
+com.monindo.protocol.s7comm.diagnostics

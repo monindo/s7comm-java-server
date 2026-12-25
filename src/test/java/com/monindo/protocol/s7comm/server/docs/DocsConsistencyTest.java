@@ -1,0 +1,102 @@
+package com.monindo.protocol.s7comm.server.docs;
+
+import com.monindo.protocol.s7comm.docs.DocChecks;
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/** Documentation consistency of s7comm-server (see {@link DocChecks}). */
+class DocsConsistencyTest {
+
+    static final List<String> MANDATORY = List.of(
+            "README.md",
+            "AGENTS.md",
+            "NOTICE",
+            "LICENSE",
+            "docs/README.md",
+            "CONTRIBUTING.md",
+            "SECURITY.md",
+            "docs/explanation/architecture.md",
+            "docs/explanation/security.md",
+            "docs/how-to/allow-changes.md",
+            "docs/how-to/decide-writes.md",
+            "docs/how-to/observe-the-server.md",
+            "docs/how-to/troubleshoot.md",
+            "docs/tutorials/first-server.md",
+            "docs/reference/api-overview.md",
+            "docs/reference/compatibility.md",
+            "docs/reference/configuration.md",
+            "docs/reference/error-codes.md",
+            "docs/reference/glossary.md",
+            "docs/reference/supported-services.md",
+            "internal/README.md",
+            "internal/compliance/IEC_62443_REQUIREMENTS_MAPPING.md",
+            "internal/compliance/RESIDUAL_RISKS.md",
+            "internal/s7comm/building.md",
+            "internal/s7comm/feature-matrix.md",
+            "internal/s7comm/interop-tests.md",
+            "internal/s7comm/interop-baseline.csv",
+            "internal/s7comm/knowledge-base-consumption.md",
+            "internal/s7comm/requirement-status.csv",
+            "internal/s7comm/requirements-coverage.md",
+            "internal/security/ATTACK_SURFACE.md",
+            "internal/security/ERROR_HANDLING.md",
+            "internal/security/INPUT_VALIDATION.md",
+            "internal/security/RESOURCE_MANAGEMENT.md",
+            "internal/security/SECURITY_ARCHITECTURE.md",
+            "internal/security/SECURITY_DESIGN_DECISIONS.md",
+            "internal/security/SECURITY_REQUIREMENTS.md",
+            "internal/security/SECURITY_SCOPE.md",
+            "internal/security/SECURITY_TEST_RESULTS.md",
+            "internal/security/SECURITY_VERIFICATION_MATRIX.md",
+            "internal/security/THREAT_MODEL.md",
+            "internal/security/TRUST_BOUNDARIES.md");
+
+    @Test
+    void mandatoryDocumentsExistAndAreIndexed() throws IOException {
+        DocChecks.mandatoryDocumentsExistAndAreIndexed(MANDATORY);
+    }
+
+    @Test
+    void linksAndPathsResolve() throws IOException {
+        DocChecks.linksAndPathsResolve();
+    }
+
+    @Test
+    void javaSnippetsAreCompiled() throws IOException {
+        DocChecks.javaSnippetsAreCompiled("src/test/java/com/monindo/protocol/s7comm/server/docs/examples");
+    }
+
+    @Test
+    void publicDocumentsStayPublic() throws IOException {
+        DocChecks.publicDocumentsStayPublic();
+    }
+
+    @Test
+    void changelogIsCurrent() throws IOException {
+        DocChecks.changelogIsCurrent();
+    }
+
+    @Test
+    void securityStatusesAgreeAcrossDocuments() throws IOException {
+        DocChecks.securityStatusesAgreeAcrossDocuments();
+    }
+
+    @Test
+    void agentsCommandsMatchTheBuild() throws IOException {
+        DocChecks.agentsCommandsMatchTheBuild(List.of("`mvn -B install`", "`mvn -B verify -Psecurity-scan`",
+                        "-Dtest=RequirementsCoverageTest -Ds7comm.regen=true", "-Ds7comm.kb.optional=true"),
+                List.of("src/test/java/com/monindo/protocol/s7comm/server/docs/RequirementsCoverageTest.java"));
+    }
+
+    @Test
+    void javadocSnippetsAreTested() throws IOException {
+        DocChecks.javadocSnippetsAreTested();
+    }
+
+    @Test
+    void javadocLinkToCommonIsCurrent() throws IOException, URISyntaxException {
+        DocChecks.javadocLinkToCommonIsCurrent();
+    }
+}

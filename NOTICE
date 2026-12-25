@@ -1,0 +1,8 @@
+s7comm-java-server (com.monindo.protocol:s7comm-server)
+Copyright (C) 2026 Arnaud Rolly
+Licensed under the GNU Affero General Public License, version 3 only (see LICENSE).
+
+This product contains no third-party code.
+
+SIMATIC, S7, STEP 7 and TIA Portal are trademarks of Siemens AG. This project is not affiliated with or endorsed by
+Siemens AG and claims no conformance. No text of a Siemens document is reproduced in this repository.

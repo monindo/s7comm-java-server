@@ -1,0 +1,21 @@
+# Changelog
+
+The most important changes of each version, the most recent first.
+
+## 0.2.0 - 2026-12-25
+
+First version.
+
+- Serve data blocks, markers, inputs, outputs, periphery, timers and counters.
+- Refuse writes, clock settings, stops and starts by default. An access policy allows them.
+- `S7PlusServer`: S7comm-plus over TLS, with names of variables, subscriptions and a password.
+- `S7PlusServer.load`: replace the variables with connections open. The server gives checksums, and refuses a wrong one.
+- `S7PlusServer` also serves clients without TLS, after `weakestSecurity` permits it.
+- Decide writes in the application before the answer, by address and by name.
+- For the tests of a client: decide the answer to each request, and announce a state to the clients.
+- `S7PlusServer.selfSignedCertificate`: make a certificate to keep for the next starts.
+- Send the changes to clients that subscribe. Answer reads with the short address form.
+- Reports of protocol anomalies, off by default.
+- Answer status lists, the clock and block lists.
+- Answer common client libraries that read the identification at fixed positions, or send user data without the request type.
+- Bound the connections, the time and the memory of clients.
