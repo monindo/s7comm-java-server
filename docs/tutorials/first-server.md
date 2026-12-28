@@ -24,7 +24,7 @@ The `repository` element goes into `repositories`, and the `dependency` element 
 <dependency>
     <groupId>com.monindo.protocol</groupId>
     <artifactId>s7comm-server</artifactId>
-    <version>0.2.0</version>
+    <version>0.2.1</version>
 </dependency>
 ```
 

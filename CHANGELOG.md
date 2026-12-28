@@ -2,6 +2,11 @@
 
 The most important changes of each version, the most recent first.
 
+## 0.2.1 - 2026-12-27
+
+- Read answers and cyclic data give `CHAR`, `INT` and `REAL` elements the transport sizes 9, 5 and 7. Before, they had
+  the transport size 4. The octets are the same.
+
 ## 0.2.0 - 2026-12-25
 
 First version.

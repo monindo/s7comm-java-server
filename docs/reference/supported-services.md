@@ -20,11 +20,16 @@ Reference. What this version answers, and how.
 | Read of a data block with the short address form 0xB0 | Yes |
 | Write with the short address form 0xB0 | Return code 0x05 |
 
-| Element sizes in an address | Areas |
-|---|---|
-| BIT, one bit at a time | Data blocks, instance data blocks, markers, inputs, outputs, periphery |
-| BYTE, CHAR, WORD, INT, DWORD, DINT, REAL | The same areas, at an octet border |
-| TIMER, COUNTER | Timers, counters |
+| Element sizes in an address | Areas | Transport size of the values in an answer |
+|---|---|---|
+| BIT, one bit at a time | Data blocks, instance data blocks, markers, inputs, outputs, periphery | 3 |
+| BYTE, WORD, DWORD, DINT | The same areas, at an octet border | 4 |
+| INT | The same areas, at an octet border | 5 |
+| REAL | The same areas, at an octet border | 7 |
+| CHAR | The same areas, at an octet border | 9 |
+| TIMER, COUNTER | Timers, counters | 9 |
+
+The length counts bits for the transport sizes 3, 4 and 5, and octets for 7 and 9.
 
 Each job sees one state of the memory. A write of several items is not one unit: each item has its own result.
 

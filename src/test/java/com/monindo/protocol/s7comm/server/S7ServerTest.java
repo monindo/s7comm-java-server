@@ -147,6 +147,10 @@ class S7ServerTest {
                 Pdu answer = w.ask(Variables.read(List.of(c.getKey(), good)));
                 assertThat(answer.data().unsigned(0, 1)).as(c.getKey().toString()).isEqualTo((long) c.getValue());
             }
+            // The transport size of the answer follows the element size: CHAR, WORD, INT, DWORD, DINT, REAL, two of each.
+            Pdu sizes = w.ask(Variables.read(IntStream.of(3, 4, 5, 6, 7, 8).mapToObj(e -> new Item(e, 2, 1, 0x84, 0)).toList()));
+            assertThat(sizes.data().hex()).isEqualTo("ff0900020800" + "ff04002008000000" + "ff05002008000000"
+                    + "ff0400400800000041480000" + "ff0400400800000041480000" + "ff0700080800000041480000");
             // The short form: each range has its own code. It cannot write.
             Pdu ranges = w.ask(Pdu.job(S7Data.ofHex("04011211b00304000100040100090000020001ffff"), S7Data.empty()));
             assertThat(ranges.data().hex()).isEqualTo("ff090007ff414800000a05");
@@ -364,7 +368,7 @@ class S7ServerTest {
         UserData u = szl(w, id, index);
         all.octets(u.data());
         while (u.more()) {
-            u = w.ask(u.next());
+            u = UserData.decode(w.ask(u.next(7)));
             assertThat(u.error()).isZero();
             all.octets(u.data());
         }
