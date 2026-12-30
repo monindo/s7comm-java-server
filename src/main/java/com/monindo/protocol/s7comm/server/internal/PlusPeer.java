@@ -74,6 +74,8 @@ final class PlusPeer extends Connection {
         int credit;
         int tick;
         long sequence;
+        /** The number that the client knows; 0 until the subscription is open. */
+        long id;
         EventLoop.Timer timer;
 
         Subscription(List<PlusRequests.Reference> items) {
@@ -762,9 +764,9 @@ final class PlusPeer extends Connection {
                 : asked;
         s.counter = (int) (list.asNumbers().get(0) >> 16 & 0xFF);
         s.credit = (int) attribute(c.object(), Ids.CREDIT).asNumber();
-        long id = context.object();
-        subscriptions.put(id, s);
-        return PlusRequests.createdAnswer(List.of(id), null);
+        s.id = context.object();
+        subscriptions.put(s.id, s);
+        return PlusRequests.createdAnswer(List.of(s.id), null);
     }
 
     private S7Data delete(long object) {
@@ -780,6 +782,14 @@ final class PlusPeer extends Connection {
 
     /** Sends what changed, and comes back after one cycle. */
     private void notify(Subscription s) {
+        // Each answer comes here while the first message waits for credit: the subscription keeps one timer.
+        if (s.timer != null) {
+            s.timer.cancel();
+            s.timer = null;
+        }
+        if (tcp.isClosed() || subscriptions.get(s.id) != s) {
+            return;
+        }
         s.timer = loop.schedule(s.cycle, () -> notify(s));
         if (s.credit >= 0 && s.tick == s.credit) {
             return; // The client did not follow yet. What changes is sent later.
@@ -803,10 +813,9 @@ final class PlusPeer extends Connection {
         s.sent.putAll(changes);
         s.sequence++;
         s.tick = s.tick % TICKS + 1;
-        long id = subscriptions.entrySet().stream().filter(e -> e.getValue() == s).findFirst().orElseThrow().getKey();
         try {
             send(security == SessionSecurity.NONE ? PlusFrames.V1 : PlusFrames.V2, new Notification(s.tick, s.sequence, s.counter, changes, first || loaded ? List.copyOf(s.errors) : List.of())
-                    .encode(id));
+                    .encode(s.id));
         } catch (SSLException e) {
             tcp.close("TLS failed");
         }

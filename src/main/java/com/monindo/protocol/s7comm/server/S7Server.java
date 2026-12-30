@@ -24,6 +24,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 
 /**
@@ -425,7 +426,11 @@ public final class S7Server implements AutoCloseable {
         }
         closed = true;
         if (loop != null) {
-            loop.execute(network::close);
+            try {
+                loop.execute(network::close);
+            } catch (RejectedExecutionException e) {
+                // The thread of the server ended by itself, and said so: it closed the socket and the connections.
+            }
             loop.close();
         }
         if (ownCallbacks != null) {

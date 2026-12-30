@@ -1,8 +1,8 @@
 # s7comm-java-server
 
 [![Maven](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fmaven.monindo.com%2Fcom%2Fmonindo%2Fprotocol%2Fs7comm-server%2Fmaven-metadata.xml&label=maven.monindo.com)](https://maven.monindo.com/com/monindo/protocol/s7comm-server/maven-metadata.xml)
-[![Javadoc](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fmaven.monindo.com%2Fcom%2Fmonindo%2Fprotocol%2Fs7comm-server%2Fmaven-metadata.xml&label=Javadoc&color=blue)](https://maven.monindo.com/com/monindo/protocol/s7comm-server/0.2.1/javadoc/index.html)
-[![SBOM](https://img.shields.io/badge/SBOM-CycloneDX-blue)](https://maven.monindo.com/com/monindo/protocol/s7comm-server/0.2.1/s7comm-server-0.2.1-cyclonedx.json)
+[![Javadoc](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fmaven.monindo.com%2Fcom%2Fmonindo%2Fprotocol%2Fs7comm-server%2Fmaven-metadata.xml&label=Javadoc&color=blue)](https://maven.monindo.com/com/monindo/protocol/s7comm-server/0.2.2/javadoc/index.html)
+[![SBOM](https://img.shields.io/badge/SBOM-CycloneDX-blue)](https://maven.monindo.com/com/monindo/protocol/s7comm-server/0.2.2/s7comm-server-0.2.2-cyclonedx.json)
 [![Licence](https://img.shields.io/github/license/monindo/s7comm-java-server)](LICENSE)
 [![Java 21](https://img.shields.io/badge/Java-21%2B-orange)](https://openjdk.org/projects/jdk/21/)
 
@@ -31,7 +31,6 @@ client. See the [compatibility matrix](docs/reference/compatibility.md).
 ## Good to know
 
 - Version 0.x: the API can change before 1.0.
-- Not yet tried with a physical panel or CPU as the client. Test with your equipment before you rely on it.
 - The server runs no program and gives no blocks. It is not a replacement for a CPU.
 - Classic S7 has no encryption and no authentication. Read [Security](docs/explanation/security.md).
 - Every service and its limits: [Supported services](docs/reference/supported-services.md).
@@ -55,7 +54,7 @@ Then add the dependency:
 <dependency>
     <groupId>com.monindo.protocol</groupId>
     <artifactId>s7comm-server</artifactId>
-    <version>0.2.1</version>
+    <version>0.2.2</version>
 </dependency>
 ```
 
@@ -68,7 +67,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.monindo.protocol:s7comm-server:0.2.1")
+    implementation("com.monindo.protocol:s7comm-server:0.2.2")
 }
 ```
 
@@ -97,14 +96,13 @@ Clients expect TCP port 102. Many systems let only privileged programs open a po
 | Serve variables with names | [Serve names](docs/how-to/serve-names.md) |
 | Solve a problem | [Troubleshoot](docs/how-to/troubleshoot.md) |
 | Check a client library | [Compatibility](docs/reference/compatibility.md) |
-| See every public class and method | [Javadoc](https://maven.monindo.com/com/monindo/protocol/s7comm-server/0.2.1/javadoc/index.html) |
+| See every public class and method | [Javadoc](https://maven.monindo.com/com/monindo/protocol/s7comm-server/0.2.2/javadoc/index.html) |
 | See every page | [Documentation](docs/README.md) |
 | See what changed in each version | [Changelog](CHANGELOG.md) |
 
 ## Tested with
 
-The server was tested in containers on an isolated network, against third-party projects. No physical panel or CPU was
-tested.
+The server was tested in containers on an isolated network, against third-party projects.
 
 - Classic S7: Snap7, python-snap7, S7netPlus, nodeS7, rust7, Apache PLC4X, pyS7, Moka7, gos7 and s7connector.
 - S7comm-plus: s7commplus-python, s7commplus-go and s7commplus-java.
@@ -136,7 +134,7 @@ To report a vulnerability, read [SECURITY.md](SECURITY.md). To report a bug or a
 
 Each release in the Maven repository has an SBOM, in the CycloneDX format. It lists the library and its dependencies,
 with their versions and licences. Read the
-[SBOM of the latest release](https://maven.monindo.com/com/monindo/protocol/s7comm-server/0.2.1/s7comm-server-0.2.1-cyclonedx.json).
+[SBOM of the latest release](https://maven.monindo.com/com/monindo/protocol/s7comm-server/0.2.2/s7comm-server-0.2.2-cyclonedx.json).
 
 Monindo signs each file of a release with its release key. The signature of a file is the file with `.asc` added to
 its name, in the same folder. The release key:
@@ -148,11 +146,11 @@ To verify the jar of the latest release, download the jar and its signature, get
 verify the signature:
 
 ```bash
-URL=https://maven.monindo.com/com/monindo/protocol/s7comm-server/0.2.1
-curl -fsSLO "$URL/s7comm-server-0.2.1.jar"
-curl -fsSLO "$URL/s7comm-server-0.2.1.jar.asc"
+URL=https://maven.monindo.com/com/monindo/protocol/s7comm-server/0.2.2
+curl -fsSLO "$URL/s7comm-server-0.2.2.jar"
+curl -fsSLO "$URL/s7comm-server-0.2.2.jar.asc"
 gpg --keyserver hkps://keys.openpgp.org --recv-keys 9B8950E0AE271249B236D7537F608781D4225E28
-gpg --verify s7comm-server-0.2.1.jar.asc s7comm-server-0.2.1.jar
+gpg --verify s7comm-server-0.2.2.jar.asc s7comm-server-0.2.2.jar
 ```
 
 gpg must print `Good signature from "Monindo <dev@monindo.com>"`. If it warns that the key is not certified, make

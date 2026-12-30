@@ -99,6 +99,33 @@ class S7PlusServerTest {
         }
     }
 
+    @Test
+    @Requirement("SEC-LIFE-001")
+    void aServerWhoseThreadEndedClosesWithoutAFailure() throws Exception {
+        Thread.UncaughtExceptionHandler before = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
+            // The test expects the error: it prints nothing.
+        });
+        try {
+            java.util.concurrent.atomic.AtomicBoolean first = new java.util.concurrent.atomic.AtomicBoolean(true);
+            // The callbacks run on the thread of the server, and the first one ends it.
+            serve(builder().callbackExecutor(Runnable::run).diagnostics(e -> {
+                events.add(e);
+                if (first.getAndSet(false)) {
+                    throw new StackOverflowError("test");
+                }
+            }));
+            try (PlusWire w = PlusWire.open(server.address())) {
+                event(DiagnosticEvent.Type.HANDLER_ERROR, "the I/O thread ended");
+            } catch (IOException e) {
+                event(DiagnosticEvent.Type.HANDLER_ERROR, "the I/O thread ended");
+            }
+            server.close();
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(before);
+        }
+    }
+
     private static ItemAddress at(int block, long... ids) {
         return ItemAddress.of(Ids.DATA_BLOCK + block, java.util.Arrays.stream(ids).boxed().toList());
     }
@@ -732,6 +759,26 @@ class S7PlusServerTest {
             assertThat(first.get("Tank.count").asLong()).isEqualTo(1);
             assertThat(next.get("Tank.count").asLong()).isEqualTo(1);
         }
+    }
+
+    @Test
+    @Requirement({"SEC-RES-001", "SEC-LIFE-001"})
+    void aSubscriptionThatWaitsForCreditKeepsOneTimerAndEndsWithItsConnection() throws Exception {
+        try (PlusWire w = open(builder())) {
+            // No credit yet: the first message waits, and each answer looks at the subscription again.
+            long id = PlusRequests.created(w.ask(subscribe(w, 50, 0, at(1, 11, 0))), false).ids().get(0);
+            for (int i = 0; i < 20; i++) {
+                assertThat(read(w, at(1, 9)).values()).containsOnlyKeys(1);
+            }
+            assertThat(result(w.ask(PlusRequests.setAttribute(id, Ids.CREDIT, PlusValue.number(PlusValue.INT, 5))))).isZero();
+            assertThat(notification(w, id).values()).containsOnlyKeys(1L);
+        }
+        event(DiagnosticEvent.Type.CONNECTION_CLOSED, "");
+        events.clear();
+        // A timer that outlived the connection would find the change, and fail without its subscription.
+        memory.set("Tank.counts[1]", S7Value.int16(3));
+        Thread.sleep(400);
+        assertThat(events).noneMatch(e -> e.type() == DiagnosticEvent.Type.HANDLER_ERROR);
     }
 
     @Test

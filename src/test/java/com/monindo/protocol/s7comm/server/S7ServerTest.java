@@ -77,6 +77,35 @@ class S7ServerTest {
         }
     }
 
+    @Test
+    @Requirement("SEC-LIFE-001")
+    void aServerWhoseThreadEndedClosesWithoutAFailure() throws Exception {
+        Thread.UncaughtExceptionHandler before = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
+            // The test expects the error: it prints nothing.
+        });
+        try {
+            java.util.concurrent.atomic.AtomicBoolean first = new java.util.concurrent.atomic.AtomicBoolean(true);
+            // The callbacks run on the thread of the server, and the first one ends it.
+            server = builder().callbackExecutor(Runnable::run).diagnostics(e -> {
+                events.add(e);
+                if (first.getAndSet(false)) {
+                    throw new StackOverflowError("test");
+                }
+            }).build();
+            server.start();
+            try (Wire w = Wire.open(server.address())) {
+                awaitEvent("the I/O thread ended");
+            } catch (IOException e) {
+                awaitEvent("the I/O thread ended");
+            }
+            server.close();
+            assertThatThrownBy(() -> new Wire(server.address()).close()).isInstanceOf(IOException.class);
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(before);
+        }
+    }
+
     private static Item item(String address) {
         return Item.of(S7Address.parse(address));
     }

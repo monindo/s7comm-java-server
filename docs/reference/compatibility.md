@@ -2,17 +2,17 @@
 
 Reference. What the server was tested against. No test with a physical device took place yet.
 
-Last complete run: version 0.2.1, on 2026-12-28.
+Last complete run: version 0.2.2, on 2026-12-30.
 
 ## Classic S7
 
 | Peer | Date | Result |
 |---|---|---|
-| A protocol test tool that sends 58 scenarios, with writes allowed | 2026-12-28 | 55 as expected, 1 differs by choice (below), 2 do not apply |
-| The same tool, with 320 mutated messages | 2026-12-28 | The server stays up and serves |
-| s7comm-java-client | 2026-12-28 | 21 of 21 checks |
+| A protocol test tool that sends 58 scenarios, with writes allowed | 2026-12-30 | 55 as expected, 1 differs by choice (below), 2 do not apply |
+| The same tool, with 320 mutated messages | 2026-12-30 | The server stays up and serves |
+| s7comm-java-client | 2026-12-30 | 21 of 21 checks |
 
-Ten independent client libraries ran against the server on 2026-12-28, with every change allowed, then with the default policy:
+Ten independent client libraries ran against the server on 2026-12-30, with every change allowed, then with the default policy:
 
 | Client library | Checks passed |
 |---|---|
@@ -31,7 +31,7 @@ Each check that fails meets a limit of the client library. Several also fail aga
 
 ## S7comm-plus
 
-These clients ran against `S7PlusServer` on 2026-12-28, without a password, with the old form of the password, and with the new form. Every
+These clients ran against `S7PlusServer` on 2026-12-30, without a password, with the old form of the password, and with the new form. Every
 check passed.
 
 | Client library |
